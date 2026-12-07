@@ -1,0 +1,2 @@
+Just a Simple Calculator 
+Actually, to be sincerely honest in my humble opinion, without being sentimental and of course without offending anyone who thinks differently from my point of view, and without lies to the actual truth, with my clear open mind and clean heart, expressing what ever is embedded inside me for a long time which I didn't say because I was nervous. But today by gathering all the courage and motivation, I just want to say that I actually feel and think that I have absolutely nothing to say. Thank you!
