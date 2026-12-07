@@ -1,0 +1,53 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          pip install --upgrade pip
+          pip install buildozer cython==0.29.33
+
+      - name: Pre-install Android Build Tools 34.0.0
+        run: |
+          # Force install stable build-tools BEFORE buildozer tries to grab 38.0.0rc1
+          mkdir -p ~/.buildozer/android/platform/android-sdk
+          # Install cmdline-tools if missing
+          if [ ! -d "$HOME/.buildozer/android/platform/android-sdk/cmdline-tools" ]; then
+            cd /tmp
+            wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdtools.zip
+            unzip -q cmdtools.zip -d cmdtools_tmp
+            mkdir -p ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest
+            mv cmdtools_tmp/cmdline-tools/* ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/
+          fi
+          echo "y" | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ls ~/.buildozer/android/platform/android-sdk/build-tools/
+
+      - name: Build APK with Buildozer
+        run: |
+          buildozer -v android debug
+        env:
+          GRADLE_OPTS: "-Xmx2g"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: calculator-apk
+          path: bin/*.apk
